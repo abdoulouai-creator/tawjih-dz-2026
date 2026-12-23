@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاكي التوجيه الجامعي الجزائري (2019–2026) — النسخة المطورة v2</title>
+  <meta name="description" content="محاكي التوجيه الجامعي الجزائري الشامل لجميع الولايات الـ 58 والشعب الست وفروع تقني رياضي: حساب المعدل الموزون بدقة، الشروط الإقصائية، المستشار الذكي، المقارنة التاريخية، وفحص توازن بطاقة الرغبات." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M32 14L8 26l24 12 24-12-24-12zm-14 18v12c0 4 6.3 7 14 7s14-3 14-7V32l-14 7-14-7z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <h1>محاكي التوجيه الجامعي الجزائري (Tawjih DZ)</h1>
+        <p class="brand-sub">قاعدة بيانات موحدة (2019–2026) — حساب المعدل الموزون، الشروط الإقصائية، المستشار الذكي وفحص توازن الرغبات</p>
+        <div class="brand-meta">
+          <span class="meta-chip">58 ولاية وجامعة</span>
+          <span class="meta-chip">6 شعب + 4 فروع تقني رياضي</span>
+          <span class="meta-chip">326 تخصصاً رسمياً مدمجاً (دون تكرار)</span>
+          <span class="meta-chip">قاعدة بكالوريا 2026 (350 صفحة) • يعمل بدون إنترنت</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost-light" id="headerGradesBtn">📝 علامات المواد</button>
+        <button type="button" class="btn btn-dark" id="headerWishlistBtn">
+          📋 بطاقة الرغبات
+          <span class="count-pill js-wishlist-count">0/10</span>
+        </button>
+        <button type="button" class="btn btn-ghost-light" id="resetAllBtn" title="إعادة ضبط جميع المدخلات">↺ إعادة ضبط</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Official Disclaimer -->
+    <div class="disclaimer-banner" role="note">
+      <span aria-hidden="true">⚠️</span>
+      <div>
+        <strong>تنويه وإخلاء مسؤولية:</strong>
+        جميع المعدلات والتقديرات المعروضة <strong>استرشادية فقط</strong> ومبنية على معطيات السنوات السابقة (2019–2026) وصيغ الحساب المعمول بها، وتبقى شروط القبول والتوزيع الجغرافي خاضعة حصراً للمنشور الوزاري الرسمي الصادر عن وزارة التعليم العالي والبحث العلمي للموسم الجامعي الجديد.
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="أقسام التطبيق">
+      <button type="button" class="nav-tab active" data-tab="simulator">🎯 المحاكاة والتخصصات</button>
+      <button type="button" class="nav-tab" data-tab="advisor">🧭 المستشار الذكي</button>
+      <button type="button" class="nav-tab" data-tab="compare">⚖️ مقارنة تخصصين</button>
+      <button type="button" class="nav-tab" data-tab="wishlist">
+        📋 بطاقة الرغبات والتوازن
+        <span class="count-pill js-wishlist-count">0/10</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: SIMULATOR ==================== -->
+    <section id="tab-simulator" class="tab-panel active">
+      <div class="card">
+        <div class="profile-grid">
+          <div class="field">
+            <label for="streamSelect">الشعبة</label>
+            <select id="streamSelect"></select>
+          </div>
+
+          <div class="field" id="tmBranchWrap" style="display:none;">
+            <label for="tmBranchSelect">فرع تقني رياضي (لتحديد الأولوية 01)</label>
+            <select id="tmBranchSelect"></select>
+          </div>
+
+          <div class="field">
+            <label for="avgInput">المعدل العام للبكالوريا (0–20)</label>
+            <input type="number" id="avgInput" min="0" max="20" step="0.01" value="14.50" />
+            <div class="field-error" id="avgError" aria-live="polite"></div>
+          </div>
+
+          <div class="field">
+            <label for="wilayaSelect">ولاية البكالوريا (الدائرة الجغرافية)</label>
+            <select id="wilayaSelect"></select>
+          </div>
+
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-outline" id="openGradesBtn">+ إدخال علامات المواد</button>
+          </div>
+        </div>
+
+        <div class="wilaya-hint" id="wilayaHint"></div>
+
+        <!-- Always-Synced Weighted Average Live Bar -->
+        <div class="weighted-bar">
+          <div class="weighted-info">
+            <span id="weightedLabel">المعدل الموزون المرجعي:</span>
+            <span class="weighted-badge num" id="weightedBadgeValue">14.50</span>
+            <label class="weighted-toggle">
+              <input type="checkbox" id="useWeightedCheckbox" checked />
+              <span>اعتماد المعدل الموزون الخاص بكل تخصص</span>
+            </label>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline" id="editGradesBarBtn">تعديل العلامات</button>
+          <div class="weighted-subnote" id="weightedSubnote"></div>
+        </div>
+
+        <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" id="mobileFilterToggle">
+          ▼ إظهار فلاتر البحث المتقدمة (السنة، المسار، النطاق، الترتيب)
+        </button>
+
+        <div class="filter-grid collapsed-mobile" id="secondaryFilterGrid">
+          <div class="field">
+            <label for="yearSelect">دورة البكالوريا (السنة)</label>
+            <select id="yearSelect"></select>
+          </div>
+
+          <div class="field">
+            <label for="pathwaySelect">المسار الجامعي</label>
+            <select id="pathwaySelect"></select>
+          </div>
+
+          <div class="field">
+            <label for="scopeSelect">التوزيع الجغرافي</label>
+            <select id="scopeSelect">
+              <option value="all">الكل (وطني + جهوي + محلي)</option>
+              <option value="national">تسجيل وطني فقط</option>
+              <option value="regional">أقطاب جهوية فقط</option>
+              <option value="local">دائرة جغرافية محلية فقط</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="prioritySelect">نظام الأولويات</label>
+            <select id="prioritySelect">
+              <option value="auto">تلقائي حسب الشعبة والفرع (موصى به)</option>
+              <option value="1">الأولوية 01 (Min1)</option>
+              <option value="2">الأولوية 02 (Min2)</option>
+              <option value="3">الأولوية 03 (Min3)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="statusSelect">حالة القبول</label>
+            <select id="statusSelect">
+              <option value="all">جميع الحالات</option>
+              <option value="accepted_only">التخصصات المقبولة فقط</option>
+              <option value="safe_only">الخيارات الآمنة فقط (+0.50)</option>
+              <option value="close_only">قريبة جداً (هامش 0.50)</option>
+              <option value="blocked_only">شروط إقصائية غير مستوفاة</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sortSelect">ترتيب النتائج</label>
+            <select id="sortSelect">
+              <option value="default">الترتيب الافتراضي (حسب المسار)</option>
+              <option value="diff_desc">الأعلى فرصة قبول (الفارق)</option>
+              <option value="cutoff_desc">الأعلى معدل قبول</option>
+              <option value="cutoff_asc">الأقل معدل قبول</option>
+              <option value="priority">الأولوية 01 أولاً</option>
+            </select>
+          </div>
+
+          <div class="field" style="grid-column: span 2;">
+            <label for="searchInput">بحث سريع (عربي / فرنسي / رمز التخصص)</label>
+            <input type="text" id="searchInput" placeholder="ابحث بالعربية أو الفرنسية أو رمز الشعبة (مثل: طب، ESI، شبه طبي، P01MAL01، Quantique)..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">التخصصات المعروضة</div>
+            <div class="kpi-value num" id="kpiTotal">0</div>
+            <div class="kpi-sub" id="kpiTotalSub"></div>
+          </div>
+          <div class="kpi-icon" aria-hidden="true">Σ</div>
+        </div>
+
+        <div class="kpi-card kpi-safe">
+          <div>
+            <div class="kpi-label">تخصصات مقبولة</div>
+            <div class="kpi-value num" id="kpiAccepted">0</div>
+            <div class="kpi-sub" id="kpiAcceptedSub"></div>
+          </div>
+          <div class="kpi-icon" aria-hidden="true">✓</div>
+        </div>
+
+        <div class="kpi-card kpi-warn">
+          <div>
+            <div class="kpi-label">قريبة جداً (هامش 0.5)</div>
+            <div class="kpi-value num" id="kpiClose">0</div>
+            <div class="kpi-sub" id="kpiCloseSub"></div>
+          </div>
+          <div class="kpi-icon" aria-hidden="true">≈</div>
+        </div>
+
+        <div class="kpi-card kpi-bac">
+          <div>
+            <div class="kpi-label">إحصائيات البكالوريا</div>
+            <div class="kpi-value num" id="kpiBacVal">—</div>
+            <div class="kpi-sub" id="kpiBacSub"></div>
+          </div>
+          <div class="kpi-icon" aria-hidden="true">🎓</div>
+        </div>
+      </div>
+
+      <!-- Specialties Table (Desktop) + Cards (Mobile) -->
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <strong id="resultsSummaryText">عرض التخصصات</strong>
+          <span>💡 اضغط على <strong>معدلك المحتسب</strong> لأي تخصص لعرض الصيغة الرياضية والشرح الكامل.</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>التخصص / المؤسسة / الشروط</th>
+                <th>معدل القبول والأولوية</th>
+                <th>معدلك المحتسب</th>
+                <th>الفارق</th>
+                <th>الحالة</th>
+                <th>اتجاه 2019–2026</th>
+                <th style="text-align:left;">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="specTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="mobile-cards" id="mobileCardsWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SMART ADVISOR ==================== -->
+    <section id="tab-advisor" class="tab-panel">
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">🧭 مستشار التوجيه الذكي — بناء بطاقة رغبات متوازنة</h2>
+        </div>
+        <p style="margin:0 0 12px; font-size:0.86rem; color:var(--ink-secondary);">
+          اختر مجالات اهتمامك وتفضيل التنقل، وسيقوم المحرك ببناء بطاقة من 10 رغبات متوازنة (طموحة مدروسة + واقعية + آمنة ومضمونة) تراعي شعبتك، فرعك، ولايتك، ومعدلاتك الموزونة والشروط الإقصائية.
+        </p>
+
+        <strong style="font-size:0.85rem;">1. اختر مجالات اهتمامك (يمكن اختيار أكثر من مجال):</strong>
+        <div class="interest-grid" id="interestChips"></div>
+
+        <div class="profile-grid" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="advisorMobility">2. تفضيل الموقع والتنقل الجغرافي</label>
+            <select id="advisorMobility">
+              <option value="any">مرن (المدارس الوطنية + جامعتي المحلية)</option>
+              <option value="national_prefer">أفضل المدارس الوطنية العليا والتسجيل الوطني</option>
+              <option value="local_only">الدراسة في ولايتي أو القطب الجهوي فقط</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="advisorGoal">3. أولوية المسار المهني</label>
+            <select id="advisorGoal">
+              <option value="balanced">توازن عام بين المكانة العلمية والفرص</option>
+              <option value="prestige">المدارس العليا، الطب والتكوينات المزدوجة</option>
+              <option value="teaching">مسار التعليم والمدارس العليا للأساتذة (ENS)</option>
+              <option value="fast_job">إدماج مهني سريع (معاهد وطنية، ليسانس مهني، مزدوج)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="advisorSummary" style="padding:12px 14px; background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px;"></div>
+        <div class="advisor-list" id="advisorResults"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SIDE-BY-SIDE COMPARE ==================== -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">⚖️ المقارنة التفصيلية بين تخصصين (2019–2026)</h2>
+        </div>
+        <div class="compare-selectors">
+          <div class="field">
+            <label for="compareSelectA">التخصص الأول (الأخضر الزمردي)</label>
+            <select id="compareSelectA"></select>
+          </div>
+          <div class="field">
+            <label for="compareSelectB">التخصص الثاني (الأزرق)</label>
+            <select id="compareSelectB"></select>
+          </div>
+        </div>
+
+        <div class="compare-grid" id="compareGrid"></div>
+        <div class="chart-box" id="compareChartBox"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: WISHLIST & BALANCE ==================== -->
+    <section id="tab-wishlist" class="tab-panel">
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">📋 بطاقة الرغبات وفحص التوازن (من 6 إلى 10 رغبات)</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-sm btn-outline" id="autoSortWishlistBtn">↕️ ترتيب ذكي (طموح ← آمن)</button>
+            <button type="button" class="btn btn-sm btn-outline" id="exportCsvBtn">📥 تصدير CSV</button>
+            <button type="button" class="btn btn-sm btn-primary" id="printPdfBtn">🖨️ تصدير PDF (A4)</button>
+            <button type="button" class="btn btn-sm btn-danger-outline" id="clearWishlistBtn">مسح الكل</button>
+          </div>
+        </div>
+
+        <div id="wishlistBalanceCard"></div>
+        <div id="wishlistItemsWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>محاكي التوجيه الجامعي الجزائري (Tawjih DZ v2) — قاعدة بيانات 2019–2026 (58 ولاية • 6 شعب + 4 فروع تقني رياضي).</span>
+    <span>يتم حفظ مدخلاتك تلقائياً داخل متصفحك (localStorage) فقط ولا تُرسل بياناتك لأي طرف خارجي.</span>
+  </footer>
+
+  <!-- ==================== MODAL: SUBJECT GRADES ==================== -->
+  <div class="modal-backdrop" id="gradesModal" role="dialog" aria-modal="true" aria-labelledby="gradesModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="gradesModalTitle">📝 إدخال علامات المواد (المعدل الموزون والشروط الإقصائية)</h3>
+        <button type="button" class="btn btn-xs btn-outline" data-close-modal="gradesModal">✕</button>
+      </div>
+      <div class="modal-body" id="gradesModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger-outline" id="clearGradesBtn">مسح العلامات</button>
+        <button type="button" class="btn btn-outline" data-close-modal="gradesModal">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="saveGradesBtn">حفظ واعتماد في الحسابات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HISTORICAL TREND & FORMULA ==================== -->
+  <div class="modal-backdrop" id="trendModal" role="dialog" aria-modal="true" aria-labelledby="trendModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="trendModalTitle">تطور معدلات القبول</h3>
+        <button type="button" class="btn btn-xs btn-outline" data-close-modal="trendModal">✕</button>
+      </div>
+      <div class="modal-body" id="trendModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" data-close-modal="trendModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated A4 Print Container -->
+  <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "tawjih-dz-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "محاكي التوجيه الجامعي الجزائري (2019–2026) — النسخة المطورة",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/engine.test.mjs && node tests/worker.test.mjs",
+    "deploy": "npm run build && npx wrangler deploy"
+  }
+}

@@ -1,0 +1,20 @@
+name = "jolly-grass-f0e7"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Restrict CORS strictly to your production domain(s) (comma-separated)
+ALLOWED_ORIGINS = "https://jolly-grass-f0e7.abdoulouai.workers.dev"
+API_RATE_LIMIT = "60"
+WEB_RATE_LIMIT = "180"
+
+# Optional: Enable Cloudflare Native Rate Limiting binding in production:
+# [[unsafe.bindings]]
+# name = "RATE_LIMITER"
+# type = "ratelimit"
+# namespace_id = "1001"
+# simple = { limit = 60, period = 60 }
+
+# IMPORTANT: Never store API keys or secrets in this file or in client HTML/JS!
+# Set secrets securely using:
+#   npx wrangler secret put AI_API_KEY

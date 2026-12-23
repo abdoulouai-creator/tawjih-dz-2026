@@ -1341,10 +1341,60 @@ function bindEvents() {
   });
 }
 
+// ==================== PWA Install & Offline Service Worker ====================
+let deferredInstallPrompt = null;
+
+function initPwaInstall() {
+  const btn = document.getElementById('installPwaBtn');
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  if (btn && isStandalone) {
+    btn.style.display = 'none';
+  }
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (btn) btn.style.display = '';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (btn) btn.style.display = 'none';
+    showToast('✓ تم تثبيت تطبيق Tawjih DZ على هاتفك بنجاح!');
+  });
+
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          showToast('جاري تثبيت التطبيق على شاشة هاتفك...');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        showToast('على آيفون: اضغط زر المشاركة (⬆️) في سفاري ثم اختر «إضافة إلى الشاشة الرئيسية».');
+      } else {
+        showToast('من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+      }
+    });
+  }
+}
+
 // ==================== Bootstrap ====================
 export function initTawjihApp() {
   populateSelectors();
   bindEvents();
+  initPwaInstall();
   recalculateAndRender();
 }
 

@@ -27,8 +27,11 @@ const finalHtml = template
   .replace('/*__INLINE_JS__*/', () => bundledJs);
 
 fs.mkdirSync(path.join(root, 'public'), { recursive: true });
+fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
 const outPath = path.join(root, 'public/index.html');
+const docsOutPath = path.join(root, 'docs/index.html');
 fs.writeFileSync(outPath, finalHtml, 'utf8');
+fs.writeFileSync(docsOutPath, finalHtml, 'utf8');
 
 // Also generate a JS module exposing the HTML string for single-script Cloudflare Workers if desired
 const workerAssetPath = path.join(root, 'src/html-bundle.js');
@@ -38,4 +41,4 @@ fs.writeFileSync(
   'utf8'
 );
 
-console.log(`Built ${outPath} (${(Buffer.byteLength(finalHtml, 'utf8') / 1024).toFixed(1)} KB) and src/html-bundle.js`);
+console.log(`Built ${outPath}, ${docsOutPath} (${(Buffer.byteLength(finalHtml, 'utf8') / 1024).toFixed(1)} KB) and src/html-bundle.js`);

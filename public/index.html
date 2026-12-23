@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>محاكي التوجيه الجامعي الجزائري (2019–2026) — النسخة المطورة v2</title>
   <meta name="description" content="محاكي التوجيه الجامعي الجزائري الشامل لجميع الولايات الـ 58 والشعب الست وفروع تقني رياضي: حساب المعدل الموزون بدقة، الشروط الإقصائية، المستشار الذكي، المقارنة التاريخية، وفحص توازن بطاقة الرغبات." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tawjih DZ" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M32 14L8 26l24 12 24-12-24-12zm-14 18v12c0 4 6.3 7 14 7s14-3 14-7V32l-14 7-14-7z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
 /* ==========================================================================
@@ -1104,6 +1111,7 @@ table.spec-table {
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn btn-ghost-light" id="installPwaBtn" title="تثبيت التطبيق على الهاتف">📲 تثبيت التطبيق</button>
         <button type="button" class="btn btn-ghost-light" id="headerGradesBtn">📝 علامات المواد</button>
         <button type="button" class="btn btn-dark" id="headerWishlistBtn">
           📋 بطاقة الرغبات
@@ -3656,10 +3664,60 @@ function bindEvents() {
   });
 }
 
+// ==================== PWA Install & Offline Service Worker ====================
+let deferredInstallPrompt = null;
+
+function initPwaInstall() {
+  const btn = document.getElementById('installPwaBtn');
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  if (btn && isStandalone) {
+    btn.style.display = 'none';
+  }
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (btn) btn.style.display = '';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (btn) btn.style.display = 'none';
+    showToast('✓ تم تثبيت تطبيق Tawjih DZ على هاتفك بنجاح!');
+  });
+
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          showToast('جاري تثبيت التطبيق على شاشة هاتفك...');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        showToast('على آيفون: اضغط زر المشاركة (⬆️) في سفاري ثم اختر «إضافة إلى الشاشة الرئيسية».');
+      } else {
+        showToast('من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+      }
+    });
+  }
+}
+
 // ==================== Bootstrap ====================
 function initTawjihApp() {
   populateSelectors();
   bindEvents();
+  initPwaInstall();
   recalculateAndRender();
 }
 

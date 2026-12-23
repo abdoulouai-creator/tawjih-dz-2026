@@ -1,0 +1,28 @@
+{
+  "name": "محاكي التوجيه الجامعي الجزائري (Tawjih DZ 2026)",
+  "short_name": "Tawjih DZ",
+  "description": "محاكي التوجيه الجامعي الجزائري الشامل: 326 تخصصاً رسمياً لبكالوريا 2026، 58 ولاية، المعدل الموزون، المستشار الذكي وبطاقة الرغبات.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#0f766e",
+  "background_color": "#f8fafc",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

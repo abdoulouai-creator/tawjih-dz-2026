@@ -5,3 +5,5 @@ node_modules/
 *.log
 .DS_Store
 scripts/bac2026_raw.json
+__pycache__/
+*.pyc
